@@ -50,28 +50,27 @@ Route::middleware(['auth'])->group(function () {
 
 // --- 4. API KHUSUS (Untuk Live Search Ajax) ---
 Route::get('/api/search', function (Request $request) {
-    $query = Recipe::query()->with('category'); // WAJIB
+    $query = Recipe::query()->with('category'); // Load relasi kategori
 
-    if ($request->filled('search')) {
+    if ($request->has('search') && $request->search != '') {
         $query->where('title', 'like', '%' . $request->search . '%');
     }
 
-    if ($request->filled('category')) {
-        $query->whereHas('category', function ($q) use ($request) {
+    if ($request->has('category') && $request->category != '') {
+        $query->whereHas('category', function($q) use ($request) {
             $q->where('slug', $request->category);
         });
     }
 
     $recipes = $query->latest()->limit(9)->get();
 
-    return $recipes->map(function ($recipe) {
+    return $recipes->map(function($recipe) {
         return [
             'title' => $recipe->title,
             'slug' => $recipe->slug,
             'image' => $recipe->image,
             'description' => $recipe->description,
-            'category_name' => optional($recipe->category)->name // 🔥 INI KUNCI
+            'category_name' => $recipe->category->name
         ];
     });
-});
-
+})->name('api.recipes.search');

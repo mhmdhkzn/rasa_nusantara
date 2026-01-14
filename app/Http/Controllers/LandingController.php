@@ -19,9 +19,9 @@ class LandingController extends Controller
         // A. Jika ada pencarian (ketik di kolom search)
         if ($request->has('search') && $request->search != '') {
             $query->whereRaw(
-        "MATCH(title, description) AGAINST (? IN BOOLEAN MODE)",
-        [$request->search . '*']
-        );
+    "MATCH(title, description) AGAINST (? IN BOOLEAN MODE)",
+    [$request->search . '*']
+);
 
         }
 
