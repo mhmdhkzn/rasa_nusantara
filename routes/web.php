@@ -52,12 +52,10 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/api/search', function (Request $request) {
     $query = Recipe::query()->with('category'); // Load relasi kategori
 
-    // Filter Pencarian Judul
     if ($request->has('search') && $request->search != '') {
         $query->where('title', 'like', '%' . $request->search . '%');
     }
 
-    // Filter Kategori
     if ($request->has('category') && $request->category != '') {
         $query->whereHas('category', function($q) use ($request) {
             $q->where('slug', $request->category);
@@ -66,7 +64,6 @@ Route::get('/api/search', function (Request $request) {
 
     $recipes = $query->latest()->limit(9)->get();
 
-    // Format data agar mudah dibaca Javascript
     return $recipes->map(function($recipe) {
         return [
             'title' => $recipe->title,
